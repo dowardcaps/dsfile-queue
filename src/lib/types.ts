@@ -1,4 +1,4 @@
-export type FileKind = "pdf" | "docx" | "image" | "unsupported";
+export type FileKind = "pdf" | "docx" | "doc" | "image" | "unsupported";
 
 export interface ViewerFile {
   id: string;
@@ -12,4 +12,6 @@ export interface ViewerFile {
   blob: Blob;
   /** Object URL for the blob. Revoked when the file is removed. */
   url: string;
+  /** Set on PDFs made by converting a Word file. Points at the Word file's id. */
+  sourceId?: string;
 }

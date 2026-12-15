@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createViewerFile, detectKind, isZip, releaseFile, sortFiles } from "@/lib/files";
+import {
+  createViewerFile,
+  detectKind,
+  isZip,
+  releaseFile,
+  sortFiles,
+  toPdfPath,
+} from "@/lib/files";
 import type { ViewerFile } from "@/lib/types";
 import { extractZip } from "@/lib/zip";
 
@@ -41,6 +48,13 @@ export function useFileLibrary() {
     }
   }, []);
 
+  /** Adds a PDF made from a Word file, next to the original. */
+  const addConverted = useCallback((source: ViewerFile, pdf: Blob): ViewerFile => {
+    const created = createViewerFile(toPdfPath(source.path), pdf, source.id);
+    setFiles((prev) => sortFiles([...prev, created]));
+    return created;
+  }, []);
+
   const clear = useCallback(() => {
     filesRef.current.forEach(releaseFile);
     setFiles([]);
@@ -53,5 +67,5 @@ export function useFileLibrary() {
     };
   }, []);
 
-  return { files, loading, error, addFiles, clear };
+  return { files, loading, error, addFiles, addConverted, clear };
 }

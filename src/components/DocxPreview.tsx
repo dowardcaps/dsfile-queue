@@ -3,10 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { ViewerFile } from "@/lib/types";
 
+interface DocxPreviewProps {
+  file: ViewerFile;
+  onPages: (count: number) => void;
+}
+
 /** Renders a .docx as plain HTML. It is display-only, so the content cannot be edited. */
-export function DocxPreview({ file }: { file: ViewerFile }) {
+export function DocxPreview({ file, onPages }: DocxPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+
+  const onPagesRef = useRef(onPages);
+  onPagesRef.current = onPages;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -25,7 +33,9 @@ export function DocxPreview({ file }: { file: ViewerFile }) {
         }),
       )
       .then(() => {
-        if (!cancelled) setStatus("ready");
+        if (cancelled) return;
+        setStatus("ready");
+        onPagesRef.current(container.querySelectorAll("section.docx").length);
       })
       .catch(() => {
         if (!cancelled) setStatus("error");

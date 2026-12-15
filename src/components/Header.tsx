@@ -1,17 +1,35 @@
 "use client";
 
-import { ChevronDown, ChevronUp, Printer } from "lucide-react";
+import { ChevronDown, ChevronUp, FileOutput, Loader2, Printer } from "lucide-react";
 import type { ViewerFile } from "@/lib/types";
 
 interface HeaderProps {
   file: ViewerFile | null;
   canPrint: boolean;
+  /** Set when the selected file is a Word file that can be converted */
+  convertible: boolean;
+  converting: boolean;
+  /** The PDF already made from the selected Word file, if any */
+  convertedPdf: ViewerFile | null;
   onPrint: () => void;
+  onConvert: () => void;
+  onOpenPdf: (id: string) => void;
   onNext: () => void;
   onPrevious: () => void;
 }
 
-export function Header({ file, canPrint, onPrint, onNext, onPrevious }: HeaderProps) {
+export function Header({
+  file,
+  canPrint,
+  convertible,
+  converting,
+  convertedPdf,
+  onPrint,
+  onConvert,
+  onOpenPdf,
+  onNext,
+  onPrevious,
+}: HeaderProps) {
   return (
     <header className="no-print flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4">
       <div className="min-w-0 flex-1">
@@ -20,6 +38,32 @@ export function Header({ file, canPrint, onPrint, onNext, onPrevious }: HeaderPr
         </p>
         {file && <p className="truncate text-xs text-slate-500">{file.path}</p>}
       </div>
+
+      {convertible &&
+        (convertedPdf ? (
+          <button
+            type="button"
+            onClick={() => onOpenPdf(convertedPdf.id)}
+            className="flex items-center gap-2 rounded-md border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
+          >
+            <FileOutput className="size-4" /> Open PDF version
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onConvert}
+            disabled={converting}
+            title="Convert this Word file to PDF for an exact layout"
+            className="flex items-center gap-2 rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-60"
+          >
+            {converting ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <FileOutput className="size-4" />
+            )}
+            {converting ? "Converting…" : "Convert to PDF"}
+          </button>
+        ))}
 
       <div className="flex items-center gap-1">
         <button

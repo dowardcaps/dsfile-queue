@@ -1,7 +1,7 @@
 import type { ViewerFile } from "./types";
 
 export function canPrint(file: ViewerFile | null): boolean {
-  return file !== null && file.kind !== "unsupported";
+  return file !== null && (file.kind === "pdf" || file.kind === "docx" || file.kind === "image");
 }
 
 /**

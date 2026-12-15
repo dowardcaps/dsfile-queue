@@ -8,9 +8,10 @@ import { DocxPreview } from "./DocxPreview";
 interface PreviewProps {
   file: ViewerFile;
   pdfFrameRef: RefObject<HTMLIFrameElement | null>;
+  onWordPages: (id: string, count: number) => void;
 }
 
-export function Preview({ file, pdfFrameRef }: PreviewProps) {
+export function Preview({ file, pdfFrameRef, onWordPages }: PreviewProps) {
   switch (file.kind) {
     case "pdf":
       return (
@@ -24,7 +25,13 @@ export function Preview({ file, pdfFrameRef }: PreviewProps) {
       );
 
     case "docx":
-      return <DocxPreview key={file.id} file={file} />;
+      return (
+        <DocxPreview
+          key={file.id}
+          file={file}
+          onPages={(count) => onWordPages(file.id, count)}
+        />
+      );
 
     case "image":
       return (
@@ -36,6 +43,18 @@ export function Preview({ file, pdfFrameRef }: PreviewProps) {
             draggable={false}
             className="h-auto max-w-full bg-white shadow print:max-h-[277mm] print:shadow-none"
           />
+        </div>
+      );
+
+    case "doc":
+      return (
+        <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-slate-500">
+          <FileQuestion className="size-10" />
+          <p className="max-w-sm text-sm">
+            Old <span className="font-medium text-slate-700">.doc</span> files can&apos;t be previewed.
+            Use <span className="font-medium text-slate-700">Convert to PDF</span> in the top bar to
+            view and print it.
+          </p>
         </div>
       );
 

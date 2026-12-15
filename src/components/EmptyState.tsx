@@ -35,7 +35,7 @@ export function EmptyState({ loading, error, onUpload }: EmptyStateProps) {
         ref={inputRef}
         type="file"
         multiple
-        accept=".zip,.pdf,.docx,.jpg,.jpeg,.png,.webp,.gif"
+        accept=".zip,.pdf,.docx,.doc,.jpg,.jpeg,.png,.webp,.gif"
         className="hidden"
         onChange={(e) => {
           const picked = Array.from(e.target.files ?? []);

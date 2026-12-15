@@ -3,6 +3,7 @@ import type { FileKind, ViewerFile } from "./types";
 const KIND_BY_EXT: Record<string, FileKind> = {
   pdf: "pdf",
   docx: "docx",
+  doc: "doc",
   jpg: "image",
   jpeg: "image",
   png: "image",
@@ -13,6 +14,7 @@ const KIND_BY_EXT: Record<string, FileKind> = {
 const MIME_BY_EXT: Record<string, string> = {
   pdf: "application/pdf",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  doc: "application/msword",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   png: "image/png",
@@ -42,6 +44,11 @@ export function detectKind(name: string): FileKind {
   return KIND_BY_EXT[getExtension(name)] ?? "unsupported";
 }
 
+/** Word files (.docx and old .doc) can be converted to PDF. */
+export function isConvertible(file: ViewerFile): boolean {
+  return file.kind === "docx" || file.kind === "doc";
+}
+
 /** True for OS clutter that should never show in the list. */
 export function isJunkPath(path: string): boolean {
   if (path.startsWith("__MACOSX/") || path.includes("/__MACOSX/")) return true;
@@ -49,7 +56,7 @@ export function isJunkPath(path: string): boolean {
   return JUNK_NAMES.has(base) || base.startsWith("~$") || base.startsWith("._");
 }
 
-export function createViewerFile(path: string, blob: Blob): ViewerFile {
+export function createViewerFile(path: string, blob: Blob, sourceId?: string): ViewerFile {
   const name = getBaseName(path);
   const ext = getExtension(name);
   const kind = detectKind(name);
@@ -65,6 +72,7 @@ export function createViewerFile(path: string, blob: Blob): ViewerFile {
     size: typed.size,
     blob: typed,
     url: URL.createObjectURL(typed),
+    sourceId,
   };
 }
 
@@ -88,4 +96,9 @@ export function formatSize(bytes: number): string {
 
 export function releaseFile(file: ViewerFile): void {
   URL.revokeObjectURL(file.url);
+}
+
+/** "folder/Resume.docx" -> "folder/Resume.pdf" */
+export function toPdfPath(path: string): string {
+  return path.replace(/\.[^./]+$/, "") + ".pdf";
 }
