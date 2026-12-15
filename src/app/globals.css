@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* docx-preview: keep rendered pages looking like paper on a neutral canvas */
+.docx-wrapper {
+  background: transparent !important;
+  padding: 24px 0 !important;
+}
+
+@page {
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-reset {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    width: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+  }
+
+  .docx-wrapper {
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .docx-wrapper > section.docx {
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+}

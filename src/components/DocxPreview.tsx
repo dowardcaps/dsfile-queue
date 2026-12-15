@@ -1,0 +1,54 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { ViewerFile } from "@/lib/types";
+
+/** Renders a .docx as plain HTML. It is display-only, so the content cannot be edited. */
+export function DocxPreview({ file }: { file: ViewerFile }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    setStatus("loading");
+    container.innerHTML = "";
+
+    import("docx-preview")
+      .then(({ renderAsync }) =>
+        renderAsync(file.blob, container, undefined, {
+          inWrapper: true,
+          breakPages: true,
+          ignoreLastRenderedPageBreak: false,
+        }),
+      )
+      .then(() => {
+        if (!cancelled) setStatus("ready");
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("error");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [file]);
+
+  return (
+    <div className="print-reset relative h-full overflow-auto bg-slate-200">
+      {status === "loading" && (
+        <p className="no-print absolute inset-x-0 top-6 text-center text-sm text-slate-500">
+          Loading document…
+        </p>
+      )}
+      {status === "error" && (
+        <p className="no-print absolute inset-x-0 top-6 text-center text-sm text-red-600">
+          This Word file could not be previewed. It may be damaged or password-protected.
+        </p>
+      )}
+      <div ref={containerRef} className="print-reset select-none" />
+    </div>
+  );
+}
