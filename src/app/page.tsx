@@ -79,7 +79,7 @@ export default function Home() {
         onClear={handleClear}
       />
 
-      <main className="print-reset flex min-w-0 flex-1 flex-col">
+      <main className="print-reset flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <Header
           file={selected}
           canPrint={canPrint(selected)}

@@ -27,7 +27,8 @@ export function StatusBar({ file, pageCount, position }: StatusBarProps) {
             </span>
             {isWordPreview && (
               <span className="truncate text-amber-700">
-                Word preview is approximate. Convert to PDF for the exact layout and page count.
+                Word preview is approximate: page breaks, headers and footers may not match. Convert to PDF
+                for the exact layout.
               </span>
             )}
           </>

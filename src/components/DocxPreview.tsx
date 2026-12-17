@@ -3,6 +3,26 @@
 import { useEffect, useRef, useState } from "react";
 import type { ViewerFile } from "@/lib/types";
 
+const PT_TO_PX = 96 / 72;
+
+/**
+ * docx-preview only starts a new page at explicit page breaks, so a long document
+ * can come out as one very tall "page". Estimate pages from each section's height
+ * compared with its paper height.
+ */
+function estimatePages(container: HTMLElement): number {
+  const sections = Array.from(container.querySelectorAll<HTMLElement>("section.docx"));
+  let total = 0;
+
+  for (const section of sections) {
+    const paperPx = parseFloat(section.style.minHeight) * PT_TO_PX;
+    const height = section.getBoundingClientRect().height;
+    total += paperPx > 0 ? Math.max(1, Math.ceil((height - 2) / paperPx)) : 1;
+  }
+
+  return Math.max(1, total);
+}
+
 interface DocxPreviewProps {
   file: ViewerFile;
   onPages: (count: number) => void;
@@ -35,7 +55,7 @@ export function DocxPreview({ file, onPages }: DocxPreviewProps) {
       .then(() => {
         if (cancelled) return;
         setStatus("ready");
-        onPagesRef.current(container.querySelectorAll("section.docx").length);
+        onPagesRef.current(estimatePages(container));
       })
       .catch(() => {
         if (!cancelled) setStatus("error");
