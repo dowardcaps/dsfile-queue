@@ -51,9 +51,9 @@ export function Preview({ file, pdfFrameRef, onWordPages }: PreviewProps) {
         <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-slate-500">
           <FileQuestion className="size-10" />
           <p className="max-w-sm text-sm">
-            Old <span className="font-medium text-slate-700">.doc</span> files can&apos;t be previewed.
-            Use <span className="font-medium text-slate-700">Convert to PDF</span> in the top bar to
-            view and print it.
+            Old <span className="font-medium text-slate-700">.doc</span> files can only be previewed as
+            a PDF. Turn on <span className="font-medium text-slate-700">Exact preview</span> in the top
+            bar (it needs LibreOffice installed).
           </p>
         </div>
       );

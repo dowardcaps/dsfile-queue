@@ -10,18 +10,19 @@ npm run dev          # development
 npm run build && npm start   # for daily use on the shop PC
 ```
 
-## Word -> PDF conversion (optional)
+## Exact Word preview (LibreOffice)
 
-Conversion uses **LibreOffice**, which runs on the computer hosting the app.
+Word files cannot be previewed accurately in a browser, so when you open one the app converts it to PDF and shows
+that PDF. What you see (and print) is the real layout, with correct page breaks, headers, footers and page count.
 
 1. Install LibreOffice from https://www.libreoffice.org
-2. Run the app on that same computer.
+2. Run the app on that same computer (`npm run build && npm start`).
 
-If LibreOffice is installed in a non-standard place, set `SOFFICE_PATH` to the full path of `soffice` / `soffice.exe`
-(for example in `.env.local`).
-
-Conversion will **not** work on Vercel, because serverless hosting has no LibreOffice. Everything else (upload,
-preview, search, page count, print) works anywhere.
+- The **Exact preview** button in the top bar turns this on or off for Word files (on by default).
+- **Prepare all** in the sidebar converts every Word file in the background so each one opens instantly.
+- If LibreOffice is missing, the app shows a message and falls back to an approximate preview (.docx only).
+- If LibreOffice is installed somewhere unusual, set `SOFFICE_PATH` to the full path of `soffice` / `soffice.exe`.
+- This does not work on Vercel (no LibreOffice there). Everything else does.
 
 ## Shortcuts
 

@@ -1,19 +1,18 @@
 "use client";
 
-import { ChevronDown, ChevronUp, FileOutput, Loader2, Printer } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, Printer, ScanSearch } from "lucide-react";
 import type { ViewerFile } from "@/lib/types";
 
 interface HeaderProps {
   file: ViewerFile | null;
   canPrint: boolean;
-  /** Set when the selected file is a Word file that can be converted */
-  convertible: boolean;
+  /** Selected file is a Word file */
+  isWord: boolean;
+  /** Word files preview as an exact PDF */
+  accurate: boolean;
   converting: boolean;
-  /** The PDF already made from the selected Word file, if any */
-  convertedPdf: ViewerFile | null;
+  onToggleAccurate: () => void;
   onPrint: () => void;
-  onConvert: () => void;
-  onOpenPdf: (id: string) => void;
   onNext: () => void;
   onPrevious: () => void;
 }
@@ -21,12 +20,11 @@ interface HeaderProps {
 export function Header({
   file,
   canPrint,
-  convertible,
+  isWord,
+  accurate,
   converting,
-  convertedPdf,
+  onToggleAccurate,
   onPrint,
-  onConvert,
-  onOpenPdf,
   onNext,
   onPrevious,
 }: HeaderProps) {
@@ -39,31 +37,26 @@ export function Header({
         {file && <p className="truncate text-xs text-slate-500">{file.path}</p>}
       </div>
 
-      {convertible &&
-        (convertedPdf ? (
-          <button
-            type="button"
-            onClick={() => onOpenPdf(convertedPdf.id)}
-            className="flex items-center gap-2 rounded-md border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
-          >
-            <FileOutput className="size-4" /> Open PDF version
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onConvert}
-            disabled={converting}
-            title="Convert this Word file to PDF for an exact layout"
-            className="flex items-center gap-2 rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-60"
-          >
-            {converting ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <FileOutput className="size-4" />
-            )}
-            {converting ? "Converting…" : "Convert to PDF"}
-          </button>
-        ))}
+      {isWord && (
+        <button
+          type="button"
+          onClick={onToggleAccurate}
+          aria-pressed={accurate}
+          title={
+            accurate
+              ? "Word files are converted to PDF so the preview matches the real layout. Click to turn off."
+              : "Preview is approximate. Click to convert Word files to PDF for the exact layout."
+          }
+          className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm font-medium transition ${
+            accurate
+              ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+              : "border-slate-300 text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          {converting ? <Loader2 className="size-4 animate-spin" /> : <ScanSearch className="size-4" />}
+          Exact preview: {accurate ? "On" : "Off"}
+        </button>
+      )}
 
       <div className="flex items-center gap-1">
         <button
